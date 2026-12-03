@@ -23,10 +23,10 @@ index 3722ffd6..0363b833 100644
  @article{Marinelli2015,
    author = {Marinelli, Fabrizio and Faraldo-G\'omez, Jos\'e D.},
 diff --git a/doc/colvars-refman-main.tex b/doc/colvars-refman-main.tex
-index 166d52a0..95db5452 100644
+index 166d52a0..8e88da91 100644
 --- a/doc/colvars-refman-main.tex
 +++ b/doc/colvars-refman-main.tex
-@@ -7335,6 +7335,389 @@ Similar to the output file specified by the \texttt{FILE} option in the PLUMED i
+@@ -7335,6 +7335,374 @@ Similar to the output file specified by the \texttt{FILE} option in the PLUMED i
  \end{cvexampleinput}
  
  
@@ -42,6 +42,40 @@ index 166d52a0..95db5452 100644
 +mean-force estimates from the earliest stages of a simulation without a
 +minimum-count threshold. The method is described in
 +reference~\cite{Kang2026}.
++
++Every \refkey{pace}{fk|pace} steps, a force sample taken at the biased coordinate
++$\boldsymbol{\lambda}$ (the extended coordinate, or the colvar itself when it has none) is
++merged into the nearest kernel whose center lies within \refkey{thresh}{fk|thresh}
++bandwidths, or starts a new kernel. Kernel $k$ holds a center, a mean force
++$\boldsymbol{\mu}_k$, a number of samples $N_k$ and bandwidths $\sigma_{k,i}$. The mean force
++is estimated as
++\begin{equation}\label{eq:fk_nw}
++\hat{\mathbf{g}}(\boldsymbol{\lambda}) = \frac{\sum_k \alpha_k N_k\, \phi_k(\boldsymbol{\lambda})\,
++\boldsymbol{\mu}_k}{\sum_k \alpha_k N_k\, \phi_k(\boldsymbol{\lambda})},
++\qquad \alpha_k = \prod_i \frac{\sigma_{0,i}}{\sigma_{k,i}},
++\end{equation}
++where $\phi_k$ is a Gaussian of bandwidths $\sigma_{k,i}$, truncated at
++\refkey{nsigmaCut}{fk|nsigmaCut} bandwidths and shifted so that its value and slope vanish
++there, and $\sigma_{0,i}$ is \refkey{sigma0}{fk|sigma0}. The bandwidths follow Silverman's
++rule, $\sigma_i = \sigma_{0,i}\,[n_{\mathrm{eff}}(d+2)/4]^{-1/(d+4)}$ for $d$ colvars and
++$n_{\mathrm{eff}} = (\sum_k N_k)^2 / \sum_k N_k^2$ effective samples, down to
++\refkey{sigmaMin}{fk|sigmaMin}. The applied force is
++\begin{equation}\label{eq:fk_force}
++\mathbf{F}(\boldsymbol{\lambda}) = -\hat{\mathbf{g}}(\boldsymbol{\lambda})
++- k_{\mathrm{B}}T(\gamma-1)\,\frac{\nabla Z(\boldsymbol{\lambda})}{Z_0 + Z(\boldsymbol{\lambda})},
++\qquad Z(\boldsymbol{\lambda}) = \sum_k \alpha_k N_k\, \phi_k(\boldsymbol{\lambda}),
++\end{equation}
++where both terms are computed from a copy of the kernels that is frozen between refreshes,
++every \refkey{refreshStride}{fk|refreshStride} steps. The second term, with $\gamma$ given
++by \refkey{biasFactor}{fk|biasFactor}, drives the coordinate away from regions already
++sampled and fades as the sampled density $Z$ flattens; $Z_0$ is the median density at the
++kernel centers. The applied force is not, in general, the gradient of a potential, so the
++bias energy reported by FK-eABF is zero. On a periodic axis the mean of
++$\hat{\mathbf{g}}$ along each closed loop that the kernels cover is subtracted
++(\refkey{zeroMeanPeriodic}{fk|zeroMeanPeriodic}), the multidimensional analogue of the
++zero-mean correction ABF applies to one-dimensional periodic grids. Coordinates and
++bandwidths are in the units of each colvar (degrees for angles, \lengthunit{} for
++distances), and periodic displacements use the minimum image.
 +
 +Each colvar is sampled with the force that Colvars provides for it. On a geometric
 +extended-Lagrangian colvar the sample is the spring force $k(z-\lambda)$ on the extended
@@ -77,50 +111,17 @@ index 166d52a0..95db5452 100644
 +\refkey{historyFreq}{fk|historyFreq}, snapshots are also appended as frames to the
 +corresponding \texttt{.czar.hist} file.
 +
-+Coordinates and bandwidths remain in native Colvars units: degrees for angles
-+and \lengthunit{} for distances. Periodic displacements use the Colvars
-+minimum-image metric and are never converted to radians internally.
-+
-+The applied force is the opposite of the Nadaraya--Watson estimate of the mean force,
-+computed from a population of kernels frozen in time between refreshes (every
-+\refkey{refreshStride}{fk|refreshStride} steps), plus an optional density-based exploration
-+term.  It is not, in general, the gradient of a potential, so the bias energy reported by
-+FK-eABF is zero.  On a periodic axis
-+the mean of the estimate along each closed loop that the kernels cover is subtracted
-+from the estimate, so the estimate averages approximately to zero around the loop
-+(\refkey{zeroMeanPeriodic}{fk|zeroMeanPeriodic}), which is the multidimensional
-+analogue of the zero-mean correction ABF applies to one-dimensional periodic grids.
-+
-+Points to observe when setting up a run:
++\cvsubsubsec{Implementation notes}{sec:colvarbias_fk_notes}
 +\begin{itemize}
-+\item FK-eABF does not confine the extended coordinate. For a non-periodic extended
++\item FK-eABF does not confine the extended coordinate: for a non-periodic extended
 +  colvar, enable both \texttt{reflectingLowerBoundary} and
-+  \texttt{reflectingUpperBoundary}; a warning is printed otherwise. Walls such as
-+  \texttt{harmonicWalls} act on the actual colvar, not on the extended coordinate,
-+  unless \texttt{bypassExtendedLagrangian} is turned off in the wall bias.
++  \texttt{reflectingUpperBoundary} (a warning is printed otherwise).
 +\item Like ABF outside its grid, FK-eABF neither applies a force nor deposits a sample
-+  while an ordinary colvar with both \texttt{lowerBoundary} and \texttt{upperBoundary}
-+  is outside them, so walls placed at the boundaries are not learned.
-+\item Where the total force of an ordinary colvar arrives one step late (NAMD), it
-+  includes the forces of the other biases acting on the colvar, which FK-eABF would
-+  learn and cancel where it samples (inside the boundaries when both are set). When
-+  another bias acts there, set \texttt{subtractAppliedForce} in the colvar. Such a
-+  colvar also requires the bias \texttt{timeStepFactor} to equal the interval at which
-+  the back-end calls Colvars, and cannot be combined with \texttt{scaledBiasingForce}.
++  while an ordinary colvar is outside its \texttt{lowerBoundary} and
++  \texttt{upperBoundary}, so walls placed there are not learned.
 +\item Boundaries that cover only part of the period of a periodic colvar make it a
 +  non-periodic axis for FK-eABF. Such a window spans at most half a period and must not
-+  contain the point where the colvar wraps (the component's \texttt{wrapAround} moves that
-+  point); use the full period when the kernels should wrap.
-+\item Check the coupling in every run: on each extended colvar, $z-\lambda$ (the colvar's
-+  value and its \texttt{r\_} column in the trajectory file) should stay Gaussian, with a
-+  standard deviation close to \texttt{extendedFluctuation}. A wider spread, or spring
-+  forces far beyond $\sqrt{k\,k_BT}$, means that $\lambda$ no longer tracks the colvar:
-+  check the spring and lower \texttt{biasFactor} first.
-+\item When \refkey{biasFactor}{fk|biasFactor} is greater than 1 a thermostat is
-+  required, because the exploration term is proportional to $k_B T$.
-+\item \texttt{pace} and \texttt{refreshStride} must be multiples of the bias
-+  \texttt{timeStepFactor}; with a factor above 1, a run restarts exactly only at a step
-+  that is a multiple of it.
++  contain the point where the colvar wraps.
 +\end{itemize}
 +
 +\cvsubsubsec{General options}{sec:colvarbias_fk_general_options}
@@ -149,8 +150,7 @@ index 166d52a0..95db5452 100644
 +    positive integer}{%
 +    5}{%
 +    A force sample is collected and merged into the kernel population every
-+    \texttt{pace} steps.  Keep it small: the estimate degrades as it grows, markedly
-+    beyond about 50.}
++    \texttt{pace} steps.}
 +
 +\item %
 +  \labelkey{fk|refreshStride}
@@ -162,9 +162,7 @@ index 166d52a0..95db5452 100644
 +    Between refreshes the kernel population driving the applied bias is frozen
 +    in time; the direct Nadaraya--Watson force still varies with the current
 +    coordinate. No force is applied before the first refresh that finds deposited
-+    kernels. Slow or fragile systems need longer strides: refresh more slowly than the
-+    colvar decorrelates (tens of thousands of steps for a peptide crossing a membrane).
-+    Both populations are saved in the state file, so a restart need not fall on a refresh
++    kernels. Both populations are saved in the state file, so a restart need not fall on a refresh
 +    step.}
 +
 +\item %
@@ -178,9 +176,7 @@ index 166d52a0..95db5452 100644
 +    pure mean-force biasing (no boost); larger values promote broader
 +    exploration without requiring prior knowledge of barrier heights.  The exploration
 +    term starts at the first refresh with at least 64 samples and 8 frozen kernels of
-+    positive density.  Values of 5 to 20 are typical; start at 10.  Too large a value
-+    breaks the coupling between $\lambda$ and the colvar; stiff, jumpy colvars and systems
-+    with slow orthogonal motions need lower values (2 to 4).}
++    positive density.  Values of 5 to 20 are typical.}
 +
 +\item %
 +  \labelkey{fk|sigma0}
@@ -214,10 +210,7 @@ index 166d52a0..95db5452 100644
 +    recommended, and needed for efficiency with three or more colvars: without it the
 +    bandwidths keep shrinking and the kernel populations keep growing, so the run
 +    slows down and covers the colvars more slowly, although the estimate stays
-+    correct.  With one to three colvars, a value at or a little above
-+    \texttt{extendedFluctuation}, with \refkey{sigma0}{fk|sigma0} above it, is a
-+    reasonable start; with four or more, use a constant width (\texttt{sigmaMin} equal
-+    to \texttt{sigma0}).  On a periodic colvar it may
++    correct.  On a periodic colvar it may
 +    not exceed the width cap described above.}
 +
 +\item %
@@ -303,10 +296,8 @@ index 166d52a0..95db5452 100644
 +    The force that the bias applies to each colvar (the mean-force estimate plus the
 +    exploration term) is limited to this magnitude, in energy per colvar unit, before
 +    any \texttt{scaledBiasingForce} factor.  The free-energy estimators record the
-+    unlimited forces.  A warning is printed once when, after more than 1000 force
-+    components (one per colvar and step) have been counted, the limit has acted on more
-+    than 1\% of them; the count covers one run and is not saved, so the warning can
-+    appear again after a restart.  The default is far above the forces of most geometric
++    unlimited forces.  A warning is printed when the limit acts on more than 1\% of the
++    force components in a run.  The default is far above the forces of most geometric
 +    colvars\cvalchlambdaonly{; set it explicitly for \texttt{alchLambda} axes}.}
 +
 +\item %
@@ -318,12 +309,9 @@ index 166d52a0..95db5452 100644
 +    500}{%
 +    Each force sample deposited in the kernels of the applied bias is limited to this
 +    magnitude, in energy per colvar unit.  The CZAR estimator records the unlimited
-+    samples.  A warning is printed once when, after more than 1000 sample components
-+    (one per colvar and sample) have been counted, more than 1\% of them have been
-+    limited; the count is saved in the state file.  The limit must lie well above the
-+    thermal spread of the spring force, $\sqrt{k\,k_BT}$, which a very stiff spring can
-+    exceed.  Frequent limiting points to a problem in the setup; do not lower the limits
-+    to improve sampling.\cvalchlambdaonly{  As for \refkey{maxForce}{fk|maxForce}, set it
++    samples.  A warning is printed when more than 1\% of the sample components have been
++    limited.  The limit must lie well above the thermal spread of the spring force,
++    $\sqrt{k\,k_BT}$, which a very stiff spring can exceed.\cvalchlambdaonly{  As for \refkey{maxForce}{fk|maxForce}, set it
 +    explicitly for \texttt{alchLambda} axes.}}
 +
 +\item %
@@ -407,10 +395,7 @@ index 166d52a0..95db5452 100644
 +\texttt{updateBias}, \texttt{outputFreq} and \texttt{historyFreq} may change between
 +runs; the other keywords of this section may not.  Write the state at the same steps as the
 +back-end's restart files\cvnamdonly{ (\texttt{colvarsRestartFrequency} equal to
-+\texttt{restartfreq})}, or the restart is refused.  A state written by a pre-release version of
-+the bias, which did not record
-+\refkey{zeroMeanPeriodic}{fk|zeroMeanPeriodic} or the temperature, is refused, and
-+so is a state with kernel widths outside \texttt{sigmaMin} and the cap.  A colvar,
++\texttt{restartfreq})}, or the restart is refused.  A colvar,
 +extended coordinate or force that is not finite stops the run.
 +
  \cvsubsec{Harmonic restraints}{sec:colvarbias_harmonic}
