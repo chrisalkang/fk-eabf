@@ -1,0 +1,50 @@
+colvar {
+  name phi
+  width 5.0
+  extendedLagrangian on
+  extendedFluctuation 5.0
+  extendedTimeConstant 100
+  extendedLangevinDamping 0
+  dihedral {
+    group1 { atomNumbers 1 }
+    group2 { atomNumbers 2 }
+    group3 { atomNumbers 3 }
+    group4 { atomNumbers 4 }
+  }
+}
+colvar {
+  name r
+  width 0.1
+  lowerBoundary 2.5
+  upperBoundary 5.5
+  distance {
+    group1 { atomNumbers 5 }
+    group2 { atomNumbers 6 }
+  }
+}
+colvar {
+  name r34
+  width 0.05
+  lowerBoundary 1.0
+  upperBoundary 4.0
+  extendedLagrangian on
+  extendedFluctuation 0.05
+  extendedTimeConstant 100
+  extendedLangevinDamping 0
+  distance {
+    group1 { atomNumbers 3 }
+    group2 { atomNumbers 4 }
+  }
+}
+fk {
+  name fk1
+  colvars phi r r34
+  sigmaMin 5.0 0.004 0.05
+  pace 1
+  refreshStride 50
+  biasFactor 4
+  sigma0 2.0 0.04 0.02
+  CZARestimator on
+  outputFreq 100
+  zeroMeanPeriodic off
+}

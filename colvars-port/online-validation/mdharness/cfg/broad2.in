@@ -1,0 +1,25 @@
+colvar {
+  name phi
+  width 5.0
+  extendedLagrangian on
+  extendedFluctuation 5.0
+  extendedTimeConstant 100
+  extendedLangevinDamping 0
+  dihedral {
+    group1 { atomNumbers 1 }
+    group2 { atomNumbers 2 }
+    group3 { atomNumbers 3 }
+    group4 { atomNumbers 4 }
+  }
+}
+fk {
+  name fk1
+  colvars phi
+  sigmaMin 5.0
+  pace 2
+  refreshStride 50
+  biasFactor 4
+  adaptiveSigmaStride 20000
+  outputFreq 100
+  historyFreq 500
+}

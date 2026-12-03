@@ -1,0 +1,11 @@
+# snapshot_begin step 100 write_index 1
+format fk_czar 2
+snapshot_mode cumulative
+dim 1
+energy_unit kcal/mol
+cv_unit degree
+axis_estimator czar
+periodic 1
+period 360
+nkernels 1
+1 179 1 5

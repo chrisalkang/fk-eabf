@@ -1,0 +1,64 @@
+# Short NAMD/Colvars smoke fixture for the reported 2-CV class:
+# one native-degree angle and one native-angstrom distance, both geometric
+# extended coordinates. Atom numbers fit the alanine-dipeptide example used by
+# the local Colvars/NAMD tests.
+
+colvarsTrajFrequency 1
+colvarsRestartFrequency 18
+
+colvar {
+  name hinge
+  width 1.0
+  lowerBoundary 0.0
+  upperBoundary 180.0
+  extendedLagrangian on
+  extendedFluctuation 2.0
+  extendedTimeConstant 100
+  extendedLangevinDamping 1.0
+  subtractAppliedForce on
+  outputValue on
+  outputTotalForce on
+  outputAppliedForce on
+  angle {
+    group1 { atomNumbers 5 }
+    group2 { atomNumbers 9 }
+    group3 { atomNumbers 17 }
+  }
+}
+
+colvar {
+  name separation
+  width 0.1
+  lowerBoundary 0.0
+  upperBoundary 50.0
+  extendedLagrangian on
+  extendedFluctuation 0.1
+  extendedTimeConstant 100
+  extendedLangevinDamping 1.0
+  subtractAppliedForce on
+  outputValue on
+  outputTotalForce on
+  outputAppliedForce on
+  distance {
+    group1 { atomNumbers 5 }
+    group2 { atomNumbers 17 }
+  }
+}
+
+fk {
+  name fk_angle_distance
+  colvars hinge separation
+  updateBias on
+  CZARestimator on
+  outputFreq 18
+  historyFreq 18
+  pace 2
+  refreshStride 6
+  biasFactor 1.0
+  sigma0 5.0 0.5
+  sigmaMin 2.0 0.1
+  maxForce 100.0 100.0
+  muxClamp 100.0 100.0
+  nsigmaCut 4.0
+  thresh 1.0
+}

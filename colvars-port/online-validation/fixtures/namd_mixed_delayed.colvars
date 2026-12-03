@@ -1,0 +1,64 @@
+# Mixed timing fixture: a geometric extended dihedral (immediate exact spring)
+# plus an ordinary distance whose NAMD total force is delivered one step later.
+# The FK kernel tuple must remain joint and time-aligned.
+
+colvarsTrajFrequency 1
+colvarsRestartFrequency 19
+
+colvar {
+  name phi
+  width 5.0
+  lowerBoundary -180.0
+  upperBoundary 180.0
+  extendedLagrangian on
+  extendedFluctuation 2.0
+  extendedTimeConstant 100
+  extendedLangevinDamping 1.0
+  subtractAppliedForce on
+  outputValue on
+  outputTotalForce on
+  outputAppliedForce on
+  # Backbone phi of residue 3 (C2-N3-CA3-C3) of the deca-alanine test system.  An
+  # earlier version used atoms 5/7/9/15 (HA-HB1-HB3-HA, a hydrogen-only
+  # pseudo-dihedral): its geometry degenerates under a sustained bias and NAMD fails
+  # RATTLE within ~1e4 steps, which stock eABF happens to survive.
+  dihedral {
+    group1 { atomNumbers 20 }
+    group2 { atomNumbers 22 }
+    group3 { atomNumbers 24 }
+    group4 { atomNumbers 30 }
+  }
+}
+
+colvar {
+  name ordinary_distance
+  width 0.1
+  lowerBoundary 0.0
+  upperBoundary 50.0
+  subtractAppliedForce off
+  outputValue on
+  outputTotalForce on
+  outputAppliedForce on
+  distance {
+    group1 { atomNumbers 5 }
+    group2 { atomNumbers 17 }
+  }
+}
+
+fk {
+  name fk_mixed_delayed
+  colvars phi ordinary_distance
+  updateBias on
+  CZARestimator on
+  outputFreq 19
+  historyFreq 19
+  pace 2
+  refreshStride 6
+  biasFactor 1.0
+  sigma0 5.0 0.5
+  sigmaMin 2.0 0.1
+  maxForce 100.0 100.0
+  muxClamp 100.0 100.0
+  nsigmaCut 4.0
+  thresh 1.0
+}

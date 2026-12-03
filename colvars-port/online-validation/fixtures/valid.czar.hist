@@ -1,0 +1,44 @@
+# snapshot_begin step 100 write_index 1
+format fk_czar 2
+snapshot_mode cumulative
+kernel_form standard_gauss
+dim 2
+kT 0.596161
+energy_unit kcal/mol
+cv_name phi distance
+cv_type dihedral distance
+cv_unit degree angstrom
+axis_estimator czar czar
+kappa 0.5 2.0
+periodic 1 0
+period 360 0
+domMin -180 0
+domMax 180 30
+sigma0 10 0.5
+sigma_min_mode native native
+sigma_min 5 0.1
+nkernels 1
+# COLUMNS: Nk center_0 center_1 mu_0 mu_1 sigma_k_0 sigma_k_1
+4 179 10 1.0 -0.25 5 0.5
+# snapshot_end step 100 write_index 1
+# snapshot_begin step 200 write_index 2
+format fk_czar 2
+snapshot_mode cumulative
+kernel_form standard_gauss
+dim 2
+kT 0.596161
+energy_unit kcal/mol
+cv_name phi distance
+cv_type dihedral distance
+cv_unit degree angstrom
+axis_estimator czar czar
+kappa 0.5 2.0
+periodic 1 0
+period 360 0
+domMin -180 0
+domMax 180 30
+sigma0 10 0.5
+sigma_min_mode native native
+sigma_min 5 0.1
+nkernels 0
+# snapshot_end step 200 write_index 2

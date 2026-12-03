@@ -1,0 +1,20 @@
+colvar {
+  name r
+  width 0.1
+  lowerBoundary 2.5
+  upperBoundary 5.5
+  distance {
+    group1 { atomNumbers 5 }
+    group2 { atomNumbers 6 }
+  }
+}
+fk {
+  name fk1
+  colvars r
+  sigmaMin 0.02
+  pace 2
+  refreshStride 50
+  biasFactor 4
+  sigma0 0.2
+  outputFreq 100
+}
