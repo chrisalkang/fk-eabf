@@ -17,9 +17,8 @@ src/czar_integrate.cpp     standalone post-processing: CZAR kernel files -> free
 colvars-port/              Colvars bias `fk` (NAMD and other Colvars engines): patch for
                            Colvars master 0ee1bff0, the sources, installer and validation harness
 tests/                     regression suite (tests/run_tests.sh)
-FK_EABF_INPUTS_AND_SETTINGS.md   every option of both front ends, with example inputs
-FK_eABF_GOTCHAS_AND_TIPS.md      failure modes, diagnosis and recommended settings
-CHANGELOG.md
+docs/inputs-and-settings.md   every option of both front ends, with example inputs
+docs/gotchas-and-tips.md      failure modes, diagnosis and recommended settings
 ```
 
 ## Build
@@ -71,8 +70,9 @@ files, which `czar_integrate` reads the same way.
 
 Set both kernel widths, `SIGMA` and `SIGMA_MIN` (Colvars: `sigma0`, `sigmaMin`), for every run. `SIGMA_MIN` is
 optional, as in OPES, but never leave it to Silverman with three or more CVs: the results stay correct, but the
-kernel pools keep growing and the run slows down and converges more slowly. See [FK_EABF_INPUTS_AND_SETTINGS.md](FK_EABF_INPUTS_AND_SETTINGS.md) for every option and
-[FK_eABF_GOTCHAS_AND_TIPS.md](FK_eABF_GOTCHAS_AND_TIPS.md) for diagnosis.
+kernel pools keep growing and the run slows down and converges more slowly. See
+[docs/inputs-and-settings.md](docs/inputs-and-settings.md) for every option and
+[docs/gotchas-and-tips.md](docs/gotchas-and-tips.md) for diagnosis.
 
 ## Tests
 

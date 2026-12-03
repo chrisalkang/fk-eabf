@@ -8,9 +8,9 @@ front ends:
 
 Scope: what to write in an input file, what each option means and what the code
 default is. **Failure modes and diagnosis** live in
-[`FK_eABF_GOTCHAS_AND_TIPS.md`](FK_eABF_GOTCHAS_AND_TIPS.md) (symptom → cause → fix, plus a
-condensed parameter table); **build/install** in [`README.md`](README.md),
-[`colvars-port/README.md`](colvars-port/README.md) and gotchas §15. This file does not repeat those.
+[`gotchas-and-tips.md`](gotchas-and-tips.md) (symptom → cause → fix, plus a
+condensed parameter table); **build/install** in [`README.md`](../README.md),
+[`colvars-port/README.md`](../colvars-port/README.md) and gotchas §15. This file does not repeat those.
 
 Option lists below are read off the source
 (`registerKeywords()` in `src/forcekernel.cpp`; `get_keyval()` calls in
@@ -443,7 +443,7 @@ The CV's decorrelation time in an unbiased run is a guide. Raising
 - Coupling checked in the first few ns and over the run (mandatory): the histogram of z − λ fitted with a
   Gaussian and compared with N(0, √(kT/κ)), sd(z − λ)/σ_ext 1.0–1.3; the spread of κ(z − λ) ≈ √(κ·kT), with
   no tails at 10–20×. Path CVs: node spacing even and no sharp bends, before running. See
-  `FK_eABF_GOTCHAS_AND_TIPS.md` §3, "Check the coupling in every run".
+  `gotchas-and-tips.md` §3, "Check the coupling in every run".
 - Cap warnings checked in the log (`MAXFORCE` on more than 1% of axis-steps, `MUXCLAMP` on more than 1% of deposited sample components).
 - Colvars: `outputAppliedForce on`, so the applied force is in the trajectory for diagnosis.
 - Non-periodic CVs: `LAMBDA_MIN`/`LAMBDA_MAX` (PLUMED; one value per CV, periodic ones included) or

@@ -7,7 +7,7 @@ What breaks, how it shows, and how to fix it, plus parameter advice for running 
 
 Keywords are given for the PLUMED `FKERNELABF` action (UPPERCASE) and the Colvars `fk { }`
 bias (lowercase) where they differ, e.g. `THRESH` / `thresh`. Settings reference:
-[`FK_EABF_INPUTS_AND_SETTINGS.md`](FK_EABF_INPUTS_AND_SETTINGS.md).
+[`inputs-and-settings.md`](inputs-and-settings.md).
 
 ---
 
